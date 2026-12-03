@@ -4,8 +4,8 @@
 //   folders: { [id]: { id, name, parentId, order?, collapsed? } },
 //   chats:   { [id]: { id, title, folderId, createTime, platform, titleLocked?, url? } }
 // }
-// `url` is only set when a chat was saved from a share link (so it opens that link); other chats
-// open at their normal address on ChatGPT or Claude.
+// `url` is set when a chat was saved from a share link, and for Gemini chats (whose addresses
+// vary by account and Gem); other chats open at their normal address on ChatGPT or Claude.
 //
 // Everything is stored in this browser on this phone (localStorage). Nothing is sent anywhere.
 
@@ -27,6 +27,13 @@ const PLATFORMS = {
     chatUrl: id => `https://claude.ai/chat/${id}`,
     idPattern: /\/chat\/([a-zA-Z0-9-]+)/,
     exportHelp: "Claude → Settings → Privacy → Export data"
+  },
+  gemini: {
+    id: "gemini", label: "Gemini", badge: "Gemini",
+    hosts: ["gemini.google.com"],
+    chatUrl: id => `https://gemini.google.com/app/${id}`,
+    idPattern: /\/(?:app|gem\/[^/]+)\/([a-zA-Z0-9_-]+)/,
+    exportHelp: "" // Google's export of Gemini history isn't split into chats, so there's no file to export from
   }
 };
 
@@ -49,13 +56,17 @@ function chatUrlFor(chat) {
 
 // From a link someone shared to the app: { platform, id, url, isShare } or null.
 function parseChatLink(link) {
+  // Gemini share links are often shortened to g.co/gemini/share/<id>.
+  const g = String(link).match(/^https?:\/\/g\.co\/gemini\/share\/([a-zA-Z0-9_-]+)/);
+  if (g) return { platform: "gemini", id: "share-" + g[1], url: "https://gemini.google.com/share/" + g[1], isShare: true };
   const platform = platformOfUrl(link);
   if (!platform) return null;
   const u = new URL(link);
   const share = u.pathname.match(/\/share\/([a-zA-Z0-9-]+)/);
   if (share) return { platform, id: "share-" + share[1], url: u.origin + u.pathname, isShare: true };
   const m = u.pathname.match(PLATFORMS[platform].idPattern);
-  if (m) return { platform, id: m[1], url: null, isShare: false };
+  // Gemini addresses vary (/u/1/app/…, /gem/<gem>/…), so keep the exact one to open later.
+  if (m) return { platform, id: m[1], url: platform === "gemini" ? u.origin + u.pathname : null, isShare: false };
   return null;
 }
 
@@ -127,11 +138,20 @@ function exportList(parsed) {
 }
 
 function conversationToMessages(platform, json) {
+  if (platform === "gemini") return geminiTurnsToMessages(json);
   return platform === "claude" ? claudeConversationToMessages(json) : chatgptConversationToMessages(json);
 }
 
 function conversationTitle(platform, json) {
   return ((platform === "claude" ? json.name : json.title) || "").trim();
+}
+
+// For chats without a title of their own (Gemini can show none): the first prompt, shortened.
+function fallbackTitle(messages) {
+  const first = messages.find(m => m.role === "user" && m.text);
+  if (!first) return "Untitled";
+  const t = first.text.replace(/\s+/g, " ").trim();
+  return t.length > 60 ? t.slice(0, 57).trimEnd() + "…" : t;
 }
 
 // ---------- Backups (same format as the desktop extension) ----------

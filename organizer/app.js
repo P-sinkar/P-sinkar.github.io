@@ -1,6 +1,6 @@
 // Chat Organizer — phone app. Same folders, backups and export formats as the desktop extension.
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 let DATA = loadData();
 let PREFS = loadPrefs();
 let PENDING = null; // chat received from the bookmarklet: { platform, id, url, title, messages }
@@ -138,7 +138,7 @@ function countDeep(folderId) {
 }
 
 function chatRow(c) {
-  const sub = [fmtDate(c.createTime), c.url ? "shared copy" : "", c.folderId && $("#search").value.trim() ? folderPath(c.folderId) : ""].filter(Boolean).join(" · ");
+  const sub = [fmtDate(c.createTime), String(c.id).startsWith("share-") ? "shared copy" : "", c.folderId && $("#search").value.trim() ? folderPath(c.folderId) : ""].filter(Boolean).join(" · ");
   return el("div", { class: "row chat-row" },
     badge(chatPlatform(c)),
     el("a", { href: chatUrlFor(c), target: "_blank", rel: "noopener" },
@@ -173,7 +173,7 @@ function renderMain() {
   if (!total) {
     tree.append(el("div", { class: "empty" },
       "Nothing here yet.", el("br"), el("br"),
-      "Send a chat from Chrome with your bookmarklet, share a chat link here from the ChatGPT or Claude app, or open the menu (⋮) to restore a backup from your computer."));
+      "Send a chat from Chrome with your bookmarklet (ChatGPT, Claude or Gemini), share a chat link here from their apps, or open the menu (⋮) to restore a backup from your computer."));
     return;
   }
 
@@ -218,9 +218,9 @@ async function chatActions(c) {
     { label: `Open in ${p.label}`, value: "open" },
     { label: "Move to…", value: "move" },
     { label: "Rename", value: "rename" },
-    { label: "Export from data-export file…", value: "export" },
+    p.exportHelp ? { label: "Export from data-export file…", value: "export" } : null,
     { label: "Remove from organizer", value: "remove", danger: true }
-  ]);
+  ].filter(Boolean));
   if (v === "open") window.open(chatUrlFor(c), "_blank", "noopener");
   if (v === "move") {
     const to = await pickFolder("Move chat to", { currentId: c.folderId || null });
@@ -322,7 +322,7 @@ async function handleIncomingHash() {
     if (!messages.length) throw new Error("The chat came through empty.");
     PENDING = {
       platform: payload.p, id: payload.id, url: payload.url,
-      title: conversationTitle(payload.p, payload.data) || "Untitled", messages
+      title: conversationTitle(payload.p, payload.data) || fallbackTitle(messages), messages
     };
     try { sessionStorage.setItem("aiorg_pending", JSON.stringify(PENDING)); } catch (e) { /* fine */ }
     // A chat that's already filed gets its title refreshed from the real conversation.
@@ -377,7 +377,8 @@ $("#rcFileBtn").addEventListener("click", async () => {
   const to = await pickFolder("File this chat in", { currentId: existing ? existing.folderId || null : null });
   if (to === null) return;
   const createTime = (P.messages[0] && P.messages[0].time) || Date.now() / 1000;
-  DATA.chats[P.id] = Object.assign(existing || { id: P.id, createTime }, { title: P.title, platform: P.platform, folderId: to || null, titleLocked: true });
+  DATA.chats[P.id] = Object.assign(existing || { id: P.id, createTime }, { title: P.title, platform: P.platform, folderId: to || null, titleLocked: true },
+    P.platform === "gemini" && P.url ? { url: P.url } : {});
   persist(); updateReceiveFolder();
   toast(`Filed in ${to ? folderPath(to) : "Unorganized"}`);
 });
@@ -394,7 +395,7 @@ function handleShareTarget() {
   const parsed = link && parseChatLink(link);
   if (!parsed) {
     showView("mainView"); renderMain();
-    toast("That share didn't include a ChatGPT or Claude chat link.", true, 5000);
+    toast("That share didn't include a ChatGPT, Claude or Gemini chat link.", true, 5000);
     return true;
   }
   SHARED = parsed;

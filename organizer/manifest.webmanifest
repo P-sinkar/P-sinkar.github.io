@@ -1,7 +1,7 @@
 {
   "name": "Chat Organizer",
   "short_name": "Organizer",
-  "description": "Personal folders for ChatGPT and Claude chats, with .md and .html export.",
+  "description": "Personal folders for ChatGPT, Claude and Gemini chats, with .md and .html export.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
