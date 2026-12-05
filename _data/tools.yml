@@ -15,14 +15,15 @@
   status: Beta
   features:
     - One folder tree for both ChatGPT and Claude, with a filter to show either or both
+    - Works with Claude project threads as well as regular Claude chats
     - Nested folders, with search and sorting by date or title
     - Import past conversations from a ChatGPT or Claude data export (the site is detected automatically)
     - Export the open chat as Markdown (to paste into another AI) or as a readable HTML page
     - Back up and restore your folder structure
   downloads:
     - label: Download
-      file: ai-chat-organizer-v2.0.0.zip
-      version: 2.0.0
+      file: ai-chat-organizer-v2.0.1.zip
+      version: 2.0.1
   install: Unzip the file, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select the unzipped folder.
   limitations:
     - Not on the Chrome Web Store yet. It installs in Developer mode only.
