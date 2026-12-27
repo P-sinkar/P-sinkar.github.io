@@ -13,6 +13,7 @@ permalink: /tools/
   <dl>
     {% if tool.problem %}<dt>Why</dt><dd>{{ tool.problem }}</dd>{% endif %}
     {% if tool.features %}<dt>What it does</dt><dd><ul>{% for f in tool.features %}<li>{{ f }}</li>{% endfor %}</ul></dd>{% endif %}
+    {% if tool.open %}<dt>Use it</dt><dd><a class="dl" href="{{ tool.open | relative_url }}">Open {{ tool.name }}</a></dd>{% endif %}
     {% if tool.downloads %}<dt>Download</dt><dd class="downloads">{% for d in tool.downloads %}<a class="dl" href="{{ '/assets/downloads/' | append: d.file | relative_url }}" download>{{ d.label }}{% if d.version %} <span>v{{ d.version }}</span>{% endif %}</a>{% endfor %}</dd>{% endif %}
     {% if tool.install %}<dt>Install</dt><dd>{{ tool.install | markdownify | remove: "<p>" | remove: "</p>" }}</dd>{% endif %}
     {% if tool.limitations %}<dt>Limitations</dt><dd><ul>{% for l in tool.limitations %}<li>{{ l }}</li>{% endfor %}</ul></dd>{% endif %}
