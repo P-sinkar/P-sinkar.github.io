@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Analyzer</title>
+  <meta name="description" content="Free chess game analysis with Stockfish. It runs in your browser and your games stay on your own computer.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.chess.com; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121c2c'/%3E%3Cpath d='M9 23h14v2H9zM11 21c0-4 2-5 2-8-2-1-3-3-2-5 1-3 4-4 7-3 3 1 4 4 3 7l2 9H11z' fill='%23f5f6f4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/chessground.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand-wrap"><a class="brand" href="#/">Chess Analyzer</a><a class="home-link" href="/tools/">by Pranav Sinkar</a></div>
+    <nav class="nav" aria-label="Main">
+      <a href="#/" data-nav="games">Games</a>
+      <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="#/practice" data-nav="practice">Practice</a>
+      <a href="#/settings" data-nav="settings">Settings</a>
+    </nav>
+    <div class="top-right">
+      <div class="status" id="status" aria-live="polite"></div>
+      <button class="btn" id="btnSync" type="button"><span class="long">Import from </span>Chess.com</button>
+      <button class="btn primary" id="btnAdd" type="button">Add PGN</button>
+      <button class="btn quiet icon-btn" id="btnTheme" type="button" title="Switch light / dark theme" aria-label="Switch light or dark theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <main id="view"><noscript><p>This app needs JavaScript.</p></noscript></main>
+  <footer class="foot">Games are stored on your device, not on this website. <a href="#/about">About, privacy and source code</a></footer>
+
+  <dialog id="syncDlg">
+    <form method="dialog" id="syncForm">
+      <div>
+        <h2>Import from Chess.com</h2>
+        <p class="muted">Adds your public games, newest first, and skips the ones you already have. No password needed.</p>
+      </div>
+      <label class="field"><span>Chess.com username</span><input type="text" name="username" autocomplete="off" required></label>
+      <label class="field"><span>How far back to look</span>
+        <select name="months">
+          <option value="1">This month</option><option value="2">Last 2 months</option><option value="3">Last 3 months</option>
+          <option value="6">Last 6 months</option><option value="12">Last 12 months</option><option value="36">Last 3 years</option>
+        </select></label>
+      <label class="field"><span>How many new games</span>
+        <select name="maxGames">
+          <option value="10">Up to 10</option><option value="25">Up to 25</option><option value="50">Up to 50</option>
+          <option value="100">Up to 100</option><option value="0">All of them</option>
+        </select></label>
+      <fieldset class="plain">
+        <legend class="hint">Time controls</legend>
+        <div class="checks">
+          <label class="check"><input type="checkbox" name="tc" value="rapid" checked>Rapid</label>
+          <label class="check"><input type="checkbox" name="tc" value="blitz" checked>Blitz</label>
+          <label class="check"><input type="checkbox" name="tc" value="bullet">Bullet</label>
+          <label class="check"><input type="checkbox" name="tc" value="daily" checked>Daily</label>
+        </div>
+      </fieldset>
+      <p class="syncmsg" id="syncMsg" role="status"></p>
+      <div class="actions">
+        <button class="btn" type="button" id="syncCancel">Close</button>
+        <button class="btn primary" type="submit" id="syncGo">Import games</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="drop" id="drop"><div>Drop PGN files to analyse them</div></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <input type="file" id="file" multiple accept=".pgn,.txt,.json" hidden>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

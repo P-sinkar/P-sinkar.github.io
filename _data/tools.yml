@@ -3,11 +3,28 @@
 # leave it out and it won't show. Order here = order on the page.
 #
 # Fields:
-#   name, description, problem, status, features (list), downloads (list of label/file/version),
-#   install, limitations (list), source (URL)
+#   name, description, problem, status, features (list), open (address of a tool that runs on this site),
+#   downloads (list of label/file/version), install, limitations (list), source (URL)
 #
 # Download files live in assets/downloads/. To ship a new version, upload the new zip there
 # and update the file name and version below.
+
+- name: Chess Analyzer
+  description: A web page that checks your chess games with Stockfish and shows where they turned. It runs on your own computer, inside the browser, with nothing to install and no account.
+  problem: I wanted to see my mistakes and the patterns across many games, not just one game at a time.
+  status: Beta
+  open: /chess/
+  features:
+    - Import games from Chess.com with a username, or add PGN files from any site
+    - Every move graded, with the better move and the engine's lines on the board
+    - Dashboard of accuracy, openings and the phase where you slip most
+    - Practice positions made from your own mistakes
+    - Games stay on your computer, in the browser, in a folder you choose (Chrome and Edge) or in a backup file
+  limitations:
+    - Uses the small version of Stockfish, so some verdicts differ from a long desktop analysis.
+    - The page has to stay open while it works. A game can take from a few seconds to a minute or more, depending on your computer.
+    - Clearing your browser's data deletes the games unless you keep a folder or a backup.
+  source: https://github.com/P-sinkar/P-sinkar.github.io/tree/main/chess
 
 - name: AI Chat Organiser
   description: A Chrome extension that adds a side panel for sorting your ChatGPT and Claude conversations into one shared set of folders and sub-folders.
